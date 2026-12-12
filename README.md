@@ -10,6 +10,11 @@ would not survive any of this.
 
 ![hero](docs/hero.jpg)
 
+**Stage 1 trained:** the duck is dropped from up to 85 cm above the mat, lands,
+rides out the bounce and stands (policy rollout replayed in the arena):
+
+![landing](docs/landing.gif)
+
 | Microduck fans cheering (they clap with their feet) | Reachy Mini jury |
 |---|---|
 | ![crowd](docs/crowd.jpg) | ![jury](docs/jury.jpg) |
@@ -39,8 +44,8 @@ near the mat centre and rebounds ~48 cm (~0.6 s of air time); the mat travels
 
 | Stage | Task | Status |
 |---|---|---|
-| 1 | `Mjlab-Tramp-Land-MicroDuck`: drop onto the bouncing mat (15 → 75 cm curriculum), land, settle, stand | training |
-| 2 | `Mjlab-Tramp-Flip-MicroDuck`: front flip on the rebound, land back on the mat | prepared, smoke-tested |
+| 1 | `Mjlab-Tramp-Land-MicroDuck`: drop onto the bouncing mat (15 → 75 cm curriculum), land, settle, stand | trained (4000 iterations, 2 h 15 min on one RTX 5090); 31 of 32 play episodes stand for 8 s |
+| 2 | `Mjlab-Tramp-Flip-MicroDuck`: front flip on the rebound, land back on the mat | training |
 | 3 | Dismount: flip off the trampoline onto the front crash pad, land on the feet and crouch | idea |
 | 4 | Headstand at the board tip, tip off, half turn, feet-first onto the trampoline, flip, land | idea (passive probe: a headstand holds 0.5–0.8 s without control, so active balance looks plausible) |
 
@@ -69,6 +74,11 @@ python physics_check.py        # bounce measurements
 python smoke_tramp.py          # stage 1 env smoke test (GPU)
 python train_tramp.py train Mjlab-Tramp-Land-MicroDuck --env.scene.num-envs 4096
 python smoke_flip.py           # stage 2 env smoke test
+python train_tramp.py train Mjlab-Tramp-Flip-MicroDuck --env.scene.num-envs 4096
+
+# policy video in the arena: roll out on the GPU env, replay with crowd + jury
+python record_rollout.py Mjlab-Tramp-Land-MicroDuck path/to/model_3999.pt renders/land_rollout.npz
+python render_policy_video.py renders/land_rollout.npz --envs 25 5 29 --seconds 3.2 --cams track hero
 ```
 
 `train_tramp.py` registers the tasks and forwards to mjlab's `train` / `play`.

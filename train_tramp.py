@@ -8,7 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mjlab.tasks  # noqa: F401  (plugin loader: microduck tasks)
-import tramp_task  # noqa: F401  (registers Mjlab-Tramp-*)
+import tramp_task  # noqa: F401  (registers Mjlab-Tramp-Land-*)
+import tramp_flip  # noqa: F401  (registers Mjlab-Tramp-Flip-*)
 
 mode = sys.argv.pop(1)
 if mode == "train":
