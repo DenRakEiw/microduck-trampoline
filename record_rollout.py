@@ -25,6 +25,7 @@ from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.tasks.registry import load_env_cfg, load_rl_cfg, load_runner_cls
 
 import tramp_flip  # noqa: F401
+import tramp_flip_board  # noqa: F401
 import tramp_task  # noqa: F401
 
 def board_start(env, venv, names, adr, speeds, hold, dt, handoff="clear", x0=None, vz=0.0):
