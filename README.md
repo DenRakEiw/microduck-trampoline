@@ -94,7 +94,16 @@ python train_tramp.py train Mjlab-Tramp-Flip-MicroDuck --env.scene.num-envs 4096
 # policy video in the arena: roll out on the GPU env, replay with crowd + jury
 python record_rollout.py Mjlab-Tramp-Land-MicroDuck path/to/model_3999.pt renders/land_rollout.npz
 python render_policy_video.py renders/land_rollout.npz --envs 25 5 29 --seconds 3.2 --cams track hero [--style gala]
+
+# start from the diving board instead: passive hop off the board tip in the
+# arena (CPU), the trained policy takes over once the duck is clear of the board
+python record_rollout.py Mjlab-Tramp-Flip-MicroDuck path/to/model.pt renders/flip_board.npz \
+    --board 0.5 0.6 0.7 --board-vz 0.4 --steps 250
 ```
+
+The board start is outside what stage 2 was trained on (it starts in the air
+above the mat): at iteration 2200 only about one in ten hops from the board
+ends in a flip and a clean stand. Training with board-like starts is the next step.
 
 `train_tramp.py` registers the tasks and forwards to mjlab's `train` / `play`.
 Logs go to `logs/rsl_rl/<experiment>/` (tensorboard).
