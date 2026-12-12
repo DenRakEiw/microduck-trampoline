@@ -20,6 +20,11 @@ rebound and lands back on its feet (gala preset):
 
 ![flip](docs/flip_gala.gif)
 
+**Stage 2b/2c trained:** the whole chain from the diving board: hop off the
+board tip, land on the trampoline, front flip on the rebound, land on the feet:
+
+![board flip](docs/board_flip_gala.gif)
+
 | Microduck fans cheering (they clap with their feet) | Reachy Mini jury |
 |---|---|
 | ![crowd](docs/crowd.jpg) | ![jury](docs/jury.jpg) |
@@ -66,7 +71,8 @@ near the mat centre and rebounds ~48 cm (~0.6 s of air time); the mat travels
 |---|---|---|
 | 1 | `Mjlab-Tramp-Land-MicroDuck`: drop onto the bouncing mat (15 → 75 cm curriculum), land, settle, stand | trained (4000 iterations, 2 h 15 min on one RTX 5090); 31 of 32 play episodes stand for 8 s |
 | 2 | `Mjlab-Tramp-Flip-MicroDuck`: front flip on the rebound, land back on the mat | trained (6000 iterations, 3 h 50 min); 29–32 of 32 play episodes flip and stand (checkpoints 3200–5999) |
-| 2b | `Mjlab-Tramp-FlipBoard-MicroDuck`: the same flip, but starting right after leaving the diving board (push or small hop off the tip, 2400 precomputed states in `assets/board_starts.npz`), fine-tuned from the stage 2 checkpoint | training (1500 iterations from model_5999) |
+| 2b | `Mjlab-Tramp-FlipBoard-MicroDuck`: the same flip, but starting right after leaving the diving board (push or small hop off the tip, 2400 precomputed states in `assets/board_starts.npz`), fine-tuned from the stage 2 checkpoint | trained (1500 iterations from model_5999): 44 of 128 board-library starts end in a flip and a stand (model_5999 alone: 0 of 64) |
+| 2c | same task, 70 % board starts / 30 % mid-air starts, 3000 more iterations | trained; best model_9200: 46 of 128 board-library starts, 4 of 5 hops at 0.5 m/s take-off (5 of 5 flip, one lands badly); a further 2000 iterations (2d) brought nothing |
 | 3 | Dismount: flip off the trampoline onto the front crash pad, land on the feet and crouch | idea |
 | 4 | Headstand at the board tip, tip off, half turn, feet-first onto the trampoline, flip, land | idea (passive probe: a headstand holds 0.5–0.8 s without control, so active balance looks plausible) |
 
@@ -115,6 +121,14 @@ python record_rollout.py Mjlab-Tramp-Flip-MicroDuck path/to/model.pt renders/fli
 The board start is outside what stage 2 was trained on (it starts in the air
 above the mat): at iteration 2200 only about one in ten hops from the board
 ends in a flip and a clean stand. Stage 2b trains exactly these starts.
+
+`flipstats.py renders/x.npz --min-rot 330` scores a recorded rollout: per env
+the total pitch rotation, the tilt at the end and whether it crashed; a success
+is a flip of at least `--min-rot` degrees that ends standing. For starts from
+the board library use `--min-rot 250`, since those already carry up to ~110°
+of pitch. Results of the 2b/2c run: hops with 0.5 m/s take-off work best
+(4/5), 0.3 m/s gives 2/5, a passive roll off the tip (0 m/s) rotates ~340°
+but never lands cleanly (0/5).
 
 `train_tramp.py` registers the tasks and forwards to mjlab's `train` / `play`.
 Logs go to `logs/rsl_rl/<experiment>/` (tensorboard).
