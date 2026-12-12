@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+logs/
+renders/
+*.mp4
+*.onnx
+*.pt

@@ -1,0 +1,464 @@
+[
+ {
+  "name": "reachy_head_f8ca72",
+  "group": "reachy_head",
+  "file": "reachy_head_f8ca72.obj",
+  "rgba": [
+   0.498,
+   0.498,
+   0.498,
+   1.0
+  ],
+  "lo": [
+   0.0196,
+   -0.0425,
+   0.1921
+  ],
+  "hi": [
+   0.0356,
+   0.0425,
+   0.2121
+  ]
+ },
+ {
+  "name": "reachy_head_d194bb",
+  "group": "reachy_head",
+  "file": "reachy_head_d194bb.obj",
+  "rgba": [
+   0.4392,
+   0.4745,
+   0.502,
+   0.302
+  ],
+  "lo": [
+   0.0356,
+   -0.0527,
+   0.1819
+  ],
+  "hi": [
+   0.0435,
+   -0.0123,
+   0.2223
+  ]
+ },
+ {
+  "name": "reachy_head_a25c7e",
+  "group": "reachy_head",
+  "file": "reachy_head_a25c7e.obj",
+  "rgba": [
+   0.902,
+   0.902,
+   0.902,
+   1.0
+  ],
+  "lo": [
+   -0.0289,
+   -0.0517,
+   0.1461
+  ],
+  "hi": [
+   0.0234,
+   0.0517,
+   0.1745
+  ]
+ },
+ {
+  "name": "reachy_head_6c1a71",
+  "group": "reachy_head",
+  "file": "reachy_head_6c1a71.obj",
+  "rgba": [
+   0.96,
+   0.96,
+   0.95,
+   1
+  ],
+  "lo": [
+   -0.0515,
+   -0.075,
+   0.1581
+  ],
+  "hi": [
+   0.018,
+   0.075,
+   0.2459
+  ]
+ },
+ {
+  "name": "reachy_head_7e03f1",
+  "group": "reachy_head",
+  "file": "reachy_head_7e03f1.obj",
+  "rgba": [
+   0.498,
+   0.498,
+   0.498,
+   1.0
+  ],
+  "lo": [
+   -0.0375,
+   0.0262,
+   0.1917
+  ],
+  "hi": [
+   -0.0062,
+   0.0663,
+   0.2374
+  ]
+ },
+ {
+  "name": "reachy_head_b8a383",
+  "group": "reachy_head",
+  "file": "reachy_head_b8a383.obj",
+  "rgba": [
+   0.098,
+   0.098,
+   0.098,
+   1.0
+  ],
+  "lo": [
+   0.0295,
+   0.0169,
+   0.187
+  ],
+  "hi": [
+   0.0356,
+   0.0475,
+   0.2171
+  ]
+ },
+ {
+  "name": "reachy_head_e6dbf9",
+  "group": "reachy_head",
+  "file": "reachy_head_e6dbf9.obj",
+  "rgba": [
+   0.098,
+   0.098,
+   0.098,
+   1.0
+  ],
+  "lo": [
+   0.0294,
+   -0.0531,
+   0.1821
+  ],
+  "hi": [
+   0.0356,
+   -0.0125,
+   0.2221
+  ]
+ },
+ {
+  "name": "reachy_head_a65c35",
+  "group": "reachy_head",
+  "file": "reachy_head_a65c35.obj",
+  "rgba": [
+   0.498,
+   0.498,
+   0.498,
+   1.0
+  ],
+  "lo": [
+   -0.0375,
+   -0.0663,
+   0.1917
+  ],
+  "hi": [
+   -0.0062,
+   -0.0262,
+   0.2374
+  ]
+ },
+ {
+  "name": "reachy_head_d17202",
+  "group": "reachy_head",
+  "file": "reachy_head_d17202.obj",
+  "rgba": [
+   0.4392,
+   0.4745,
+   0.502,
+   0.302
+  ],
+  "lo": [
+   0.0356,
+   0.0174,
+   0.1869
+  ],
+  "hi": [
+   0.0436,
+   0.0476,
+   0.2172
+  ]
+ },
+ {
+  "name": "reachy_head_a3383c",
+  "group": "reachy_head",
+  "file": "reachy_head_a3383c.obj",
+  "rgba": [
+   0.1961,
+   0.1961,
+   0.1961,
+   1.0
+  ],
+  "lo": [
+   0.0285,
+   -0.057,
+   0.1764
+  ],
+  "hi": [
+   0.0415,
+   0.056,
+   0.2274
+  ]
+ },
+ {
+  "name": "reachy_head_77eef2",
+  "group": "reachy_head",
+  "file": "reachy_head_77eef2.obj",
+  "rgba": [
+   0.96,
+   0.96,
+   0.95,
+   1
+  ],
+  "lo": [
+   0.0155,
+   -0.075,
+   0.1551
+  ],
+  "hi": [
+   0.0415,
+   0.075,
+   0.2486
+  ]
+ },
+ {
+  "name": "reachy_head_8f1957",
+  "group": "reachy_head",
+  "file": "reachy_head_8f1957.obj",
+  "rgba": [
+   0.96,
+   0.96,
+   0.95,
+   1
+  ],
+  "lo": [
+   -0.0222,
+   -0.0589,
+   0.2397
+  ],
+  "hi": [
+   0.018,
+   0.0589,
+   0.2486
+  ]
+ },
+ {
+  "name": "antenna_left_af60f9",
+  "group": "antenna_left",
+  "file": "antenna_left_af60f9.obj",
+  "rgba": [
+   0.96,
+   0.96,
+   0.95,
+   1
+  ],
+  "lo": [
+   -0.0523,
+   0.0453,
+   0.2112
+  ],
+  "hi": [
+   -0.0354,
+   0.0658,
+   0.2341
+  ]
+ },
+ {
+  "name": "antenna_left_dc52de",
+  "group": "antenna_left",
+  "file": "antenna_left_dc52de.obj",
+  "rgba": [
+   0.7137,
+   0.7608,
+   0.8,
+   1.0
+  ],
+  "lo": [
+   -0.046,
+   0.0446,
+   0.2129
+  ],
+  "hi": [
+   -0.0323,
+   0.0625,
+   0.2308
+  ]
+ },
+ {
+  "name": "antenna_left_8ce5af",
+  "group": "antenna_left",
+  "file": "antenna_left_8ce5af.obj",
+  "rgba": [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "lo": [
+   -0.0481,
+   0.0525,
+   0.2263
+  ],
+  "hi": [
+   -0.0237,
+   0.0621,
+   0.3905
+  ]
+ },
+ {
+  "name": "antenna_right_36a4c6",
+  "group": "antenna_right",
+  "file": "antenna_right_36a4c6.obj",
+  "rgba": [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "lo": [
+   -0.0481,
+   -0.0622,
+   0.2263
+  ],
+  "hi": [
+   -0.0237,
+   -0.0525,
+   0.3905
+  ]
+ },
+ {
+  "name": "antenna_right_bebff4",
+  "group": "antenna_right",
+  "file": "antenna_right_bebff4.obj",
+  "rgba": [
+   0.7137,
+   0.7608,
+   0.8,
+   1.0
+  ],
+  "lo": [
+   -0.046,
+   -0.0625,
+   0.2129
+  ],
+  "hi": [
+   -0.0323,
+   -0.0446,
+   0.2308
+  ]
+ },
+ {
+  "name": "antenna_right_117d34",
+  "group": "antenna_right",
+  "file": "antenna_right_117d34.obj",
+  "rgba": [
+   0.96,
+   0.96,
+   0.95,
+   1
+  ],
+  "lo": [
+   -0.0523,
+   -0.0658,
+   0.2112
+  ],
+  "hi": [
+   -0.0354,
+   -0.0453,
+   0.2341
+  ]
+ },
+ {
+  "name": "reachy_base_1ceae2",
+  "group": "reachy_base",
+  "file": "reachy_base_1ceae2.obj",
+  "rgba": [
+   0.302,
+   0.302,
+   0.302,
+   1.0
+  ],
+  "lo": [
+   -0.051,
+   -0.0629,
+   -0.0002
+  ],
+  "hi": [
+   0.0629,
+   0.0629,
+   0.0218
+  ]
+ },
+ {
+  "name": "reachy_base_0f80b5",
+  "group": "reachy_base",
+  "file": "reachy_base_0f80b5.obj",
+  "rgba": [
+   0.96,
+   0.96,
+   0.95,
+   1
+  ],
+  "lo": [
+   -0.0775,
+   -0.0775,
+   0.0158
+  ],
+  "hi": [
+   0.0775,
+   0.0775,
+   0.0681
+  ]
+ },
+ {
+  "name": "reachy_base_ca8638",
+  "group": "reachy_base",
+  "file": "reachy_base_ca8638.obj",
+  "rgba": [
+   0.96,
+   0.96,
+   0.95,
+   1
+  ],
+  "lo": [
+   -0.0775,
+   -0.0775,
+   0.0651
+  ],
+  "hi": [
+   0.0775,
+   0.0775,
+   0.1849
+  ]
+ },
+ {
+  "name": "reachy_base_4a379f",
+  "group": "reachy_base",
+  "file": "reachy_base_4a379f.obj",
+  "rgba": [
+   0.8118,
+   0.8588,
+   0.898,
+   1.0
+  ],
+  "lo": [
+   -0.0402,
+   -0.0607,
+   0.0706
+  ],
+  "hi": [
+   0.0673,
+   0.0609,
+   0.1556
+  ]
+ }
+]

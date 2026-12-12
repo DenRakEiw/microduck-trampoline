@@ -1,0 +1,87 @@
+# Microduck Trampoline Arena 🦆🤸
+
+A cute, slightly over-the-top 3D trampoline arena for the
+[Microduck](https://github.com/pollen-robotics/microduck_rl) robot in MuJoCo, and
+RL tasks (mjlab + rsl_rl PPO) that teach the duck to land on a bouncing mat,
+flip on the rebound and stick the landing. Simulation only: a real Microduck
+would not survive any of this.
+
+*Ein Spaßprojekt: Sprungbrett → Trampolin → Salto, mit Microduck-Publikum und Reachy-Mini-Jury.*
+
+![hero](docs/hero.jpg)
+
+| Microduck fans cheering (they clap with their feet) | Reachy Mini jury |
+|---|---|
+| ![crowd](docs/crowd.jpg) | ![jury](docs/jury.jpg) |
+
+![board view](docs/board_pov.jpg)
+
+## The arena (`arena.py`, `arena_crowd.py`)
+
+- Diving tower with a 52 cm board, 60 cm above the trampoline.
+- Round trampoline (Ø 90 cm). The mat is a body on a vertical slide-joint
+  spring: k = 600 N/m, c = 0.05 N·s/m, 0.10 kg, travel −20/+4 cm, stiff contact
+  (`solref 0.004`) so the spring bounces instead of the soft contact eating the energy.
+- 8 cm soft foam crash pads (`solref 0.05`): a 0.75 m drop sinks in ~4 cm.
+- 24 Microduck fans in the stands: visual copies of the real robot model (mesh
+  assets shared with the athlete), animated per frame: feet clapping, nodding,
+  hopping.
+- Jury of three Reachy Minis (official Pollen Robotics model, Apache-2.0) with
+  "10" score cards; their heads follow the athlete, antennas wiggle.
+- Only the board, tower deck, mat, pads and floor collide; everything else is
+  decoration (`contype 0`).
+
+Measured without a policy: tipping off the board tip at 0.5 m/s the duck lands
+near the mat centre and rebounds ~48 cm (~0.6 s of air time); the mat travels
+11.5 of its 20 cm.
+
+## Training plan (back to front)
+
+| Stage | Task | Status |
+|---|---|---|
+| 1 | `Mjlab-Tramp-Land-MicroDuck`: drop onto the bouncing mat (15 → 75 cm curriculum), land, settle, stand | training |
+| 2 | `Mjlab-Tramp-Flip-MicroDuck`: front flip on the rebound, land back on the mat | prepared, smoke-tested |
+| 3 | Dismount: flip off the trampoline onto the front crash pad, land on the feet and crouch | idea |
+| 4 | Headstand at the board tip, tip off, half turn, feet-first onto the trampoline, flip, land | idea (passive probe: a headstand holds 0.5–0.8 s without control, so active balance looks plausible) |
+
+Stage 2 details: rotation is integrated from the body pitch rate only while
+airborne and roughly sagittal; progress pays increments of the rotation
+frontier (a full flip pays the term weight once); landing terms only pay after
+a completed flip (≥ 300°); a crash (touching the mat while not upright) ends the
+episode. The actor gets a phase cue (remaining rotation, flip done) in the
+otherwise unused `body_command` observation slots, so "standing before the flip"
+and "standing after it" are distinguishable. Mid-flip airborne spawns (70 % → 30 %)
+teach the landing first.
+
+## Running
+
+Needs an environment with `mjlab`, `mujoco`, `mujoco_warp`, `rsl_rl` and
+`mjlab_microduck` (from [microduck_rl](https://github.com/pollen-robotics/microduck_rl))
+installed; the robot XMLs are loaded from the installed package (override with
+`MICRODUCK_XML_DIR`).
+
+```bash
+python view.py                 # interactive viewer, duck at the board tip
+python render_preview.py       # stills -> renders/
+python render_drop_video.py    # passive drop video with cheering crowd
+python physics_check.py        # bounce measurements
+
+python smoke_tramp.py          # stage 1 env smoke test (GPU)
+python train_tramp.py train Mjlab-Tramp-Land-MicroDuck --env.scene.num-envs 4096
+python smoke_flip.py           # stage 2 env smoke test
+```
+
+`train_tramp.py` registers the tasks and forwards to mjlab's `train` / `play`.
+Logs go to `logs/rsl_rl/<experiment>/` (tensorboard).
+
+## Credits and licences
+
+- Microduck robot model and the base environment (rewards, DR, symmetry):
+  [pollen-robotics/microduck_rl](https://github.com/pollen-robotics/microduck_rl), Apache-2.0.
+  Not copied here; loaded from the installed package.
+- Reachy Mini model: [pollen-robotics/reachy_mini](https://github.com/pollen-robotics/reachy_mini),
+  Apache-2.0, converted meshes in `assets/reachy/` (see `NOTICE.md` there).
+- [mjlab](https://github.com/mujocolab/mjlab), MuJoCo, MuJoCo Warp, rsl_rl.
+- Inspired by HannesVonEssen's microduck-swing on Hugging Face.
+
+This repository: Apache-2.0.
