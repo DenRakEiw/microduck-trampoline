@@ -15,6 +15,11 @@ rides out the bounce and stands (policy rollout replayed in the arena):
 
 ![landing](docs/landing.gif)
 
+**Stage 2 trained:** the duck falls onto the mat, does a front flip on the
+rebound and lands back on its feet (gala preset):
+
+![flip](docs/flip_gala.gif)
+
 | Microduck fans cheering (they clap with their feet) | Reachy Mini jury |
 |---|---|
 | ![crowd](docs/crowd.jpg) | ![jury](docs/jury.jpg) |
@@ -60,8 +65,8 @@ near the mat centre and rebounds ~48 cm (~0.6 s of air time); the mat travels
 | Stage | Task | Status |
 |---|---|---|
 | 1 | `Mjlab-Tramp-Land-MicroDuck`: drop onto the bouncing mat (15 → 75 cm curriculum), land, settle, stand | trained (4000 iterations, 2 h 15 min on one RTX 5090); 31 of 32 play episodes stand for 8 s |
-| 2 | `Mjlab-Tramp-Flip-MicroDuck`: front flip on the rebound, land back on the mat | training |
-| 2b | `Mjlab-Tramp-FlipBoard-MicroDuck`: the same flip, but starting right after leaving the diving board (push or small hop off the tip, 2400 precomputed states in `assets/board_starts.npz`), fine-tuned from the stage 2 checkpoint | prepared, smoke-tested |
+| 2 | `Mjlab-Tramp-Flip-MicroDuck`: front flip on the rebound, land back on the mat | trained (6000 iterations, 3 h 50 min); 29–32 of 32 play episodes flip and stand (checkpoints 3200–5999) |
+| 2b | `Mjlab-Tramp-FlipBoard-MicroDuck`: the same flip, but starting right after leaving the diving board (push or small hop off the tip, 2400 precomputed states in `assets/board_starts.npz`), fine-tuned from the stage 2 checkpoint | training (1500 iterations from model_5999) |
 | 3 | Dismount: flip off the trampoline onto the front crash pad, land on the feet and crouch | idea |
 | 4 | Headstand at the board tip, tip off, half turn, feet-first onto the trampoline, flip, land | idea (passive probe: a headstand holds 0.5–0.8 s without control, so active balance looks plausible) |
 
