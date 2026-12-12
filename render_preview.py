@@ -14,7 +14,9 @@ import arena_crowd  # noqa: E402
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "renders")
 os.makedirs(OUT, exist_ok=True)
 
-model = arena.build_spec().compile()
+STYLE = sys.argv[1] if len(sys.argv) > 1 else "pastel"   # python render_preview.py gala
+SUFFIX = "" if STYLE == "pastel" else f"_{STYLE}"
+model = arena.build_spec(style=STYLE).compile()
 print("nbody", model.nbody, "ngeom", model.ngeom, "nq", model.nq)
 data = arena.make_data(model)
 anim = arena_crowd.CrowdAnimator(model)
@@ -28,7 +30,7 @@ r.scene.flags[mujoco.mjtRndFlag.mjRND_FOG] = True
 def shot(name, cam):
     r.update_scene(data, camera=cam, scene_option=opt)
     r.scene.flags[mujoco.mjtRndFlag.mjRND_FOG] = True
-    Image.fromarray(r.render()).save(os.path.join(OUT, f"{name}.png"))
+    Image.fromarray(r.render()).save(os.path.join(OUT, f"{name}{SUFFIX}.png"))
     print("saved", name)
 
 

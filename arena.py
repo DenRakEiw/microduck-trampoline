@@ -4,7 +4,8 @@ Baut die Szene per MjSpec um das Microduck-Modell (scene_allcollisions.xml)
 herum. Nur die Geometrie, die die Ente beruehren kann (Brett, Turm-Plattform,
 Matte, Fallmatten, Boden) kollidiert; alles andere ist Deko (contype 0).
 
-    spec = build_spec()            # MjSpec, Robot + Arena
+    spec = build_spec()            # MjSpec, Robot + Arena (style "pastel")
+    spec = build_spec(style="gala")  # zweites Preset: Abendgala, ruhigere Farben
     model = spec.compile()
     data = make_data(model)        # Ente steht am Brettanfang (STAND)
 
@@ -51,15 +52,30 @@ BOARD_HW = 0.085                    # halbe Brettbreite
 BOARD_HT = 0.012                    # halbe Brettdicke
 DUCK_START_X = -0.52
 
-# ── Farben (Pastell) ─────────────────────────────────────────────────────────
-C = dict(
+# ── Farben ───────────────────────────────────────────────────────────────────
+# Zwei Presets mit denselben Schluesseln; build_spec(style=...) fuellt C um.
+C_PASTEL = dict(
     pink=(1.00, 0.62, 0.74, 1), sky=(0.55, 0.80, 1.00, 1), mint=(0.58, 0.90, 0.76, 1),
     lemon=(1.00, 0.90, 0.42, 1), lavender=(0.77, 0.70, 1.00, 1), coral=(1.00, 0.52, 0.45, 1),
     peach=(1.00, 0.80, 0.62, 1), white=(0.98, 0.97, 0.95, 1), cream=(1.00, 0.96, 0.86, 1),
     navy=(0.16, 0.17, 0.36, 1), silver=(0.80, 0.82, 0.86, 1), orange=(1.00, 0.56, 0.12, 1),
     black=(0.04, 0.04, 0.06, 1), duck=(1.00, 0.84, 0.16, 1), duckwing=(0.98, 0.76, 0.10, 1),
     sun=(1.00, 0.93, 0.55, 1), cloud=(1.00, 1.00, 1.00, 1),
+    mat=(0.16, 0.17, 0.36, 1), pad=(0.55, 0.80, 1.00, 1),
 )
+# "gala": Abendveranstaltung, gedeckte Toene + Messing statt Bonbonfarben
+C_GALA = dict(
+    pink=(0.80, 0.52, 0.54, 1), sky=(0.33, 0.47, 0.64, 1), mint=(0.50, 0.64, 0.57, 1),
+    lemon=(0.86, 0.69, 0.36, 1), lavender=(0.27, 0.30, 0.40, 1), coral=(0.76, 0.39, 0.31, 1),
+    peach=(0.84, 0.73, 0.59, 1), white=(0.93, 0.92, 0.89, 1), cream=(0.55, 0.42, 0.31, 1),
+    navy=(0.09, 0.11, 0.19, 1), silver=(0.72, 0.74, 0.78, 1), orange=(1.00, 0.56, 0.12, 1),
+    black=(0.04, 0.04, 0.06, 1), duck=(1.00, 0.84, 0.16, 1), duckwing=(0.98, 0.76, 0.10, 1),
+    sun=(1.00, 0.86, 0.62, 1), cloud=(1.00, 1.00, 1.00, 1),
+    mat=(0.07, 0.075, 0.09, 1), pad=(0.15, 0.24, 0.42, 1),
+)
+PALETTES = {"pastel": C_PASTEL, "gala": C_GALA}
+C = dict(C_PASTEL)   # aktive Palette (wird in build_spec umgefuellt)
+_STYLE = ["pastel"]
 
 
 # ── kleine Helfer ────────────────────────────────────────────────────────────
@@ -150,7 +166,9 @@ def trampoline(kit, wb):
         a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
         p0 = [FRAME_R * math.cos(a0), FRAME_R * math.sin(a0), MAT_TOP]
         p1 = [FRAME_R * math.cos(a1), FRAME_R * math.sin(a1), MAT_TOP]
-        cap(kit, wb, p0, p1, 0.024, C["pink"] if i % 2 else C["sky"], shiny=0.7)
+        pad_col = (C["pink"] if i % 2 else C["sky"]) if _STYLE[0] == "pastel" else \
+            (C["sky"] if i % 2 else C["navy"])
+        cap(kit, wb, p0, p1, 0.024, pad_col, shiny=0.7)
         am = (a0 + a1) / 2
         cap(kit, wb, [(MAT_R - 0.004) * math.cos(am), (MAT_R - 0.004) * math.sin(am), MAT_TOP - 0.004],
             [(FRAME_R - 0.012) * math.cos(am), (FRAME_R - 0.012) * math.sin(am), MAT_TOP - 0.004],
@@ -164,7 +182,8 @@ def trampoline(kit, wb):
         a = 2 * math.pi * (k + 0.5) / 6
         top = [FRAME_R * math.cos(a), FRAME_R * math.sin(a), MAT_TOP - 0.035]
         bot = [(FRAME_R + 0.05) * math.cos(a), (FRAME_R + 0.05) * math.sin(a), 0.02]
-        cap(kit, wb, top, bot, 0.013, C["lavender"], shiny=0.7)
+        cap(kit, wb, top, bot, 0.013, C["lavender"] if _STYLE[0] == "pastel" else C["silver"],
+            shiny=0.7)
         kit.deco(wb, SPH, C["white"], size=[0.022, 0, 0], pos=bot)
     # bewegliche Matte: Feder-Gleitgelenk, Kollisions-Achteck + runde Optik
     mat = wb.add_body(name="tramp_mat", pos=[0, 0, MAT_TOP - 0.005])
@@ -175,7 +194,15 @@ def trampoline(kit, wb):
         g = kit.solid(mat, BOX, (0.2, 0.2, 0.4, 0.0), group=3, name=f"tramp_mat_col{i}",
                       size=[MAT_APOTHEM, MAT_APOTHEM, 0.005], quat=qz(ang), mass=MAT_MASS / 2)
         g.solref = list(MAT_SOLREF)
-    kit.deco(mat, CYL, C["navy"], shiny=0.3, spec=0.15, size=[MAT_R, 0.0040, 0])
+    kit.deco(mat, CYL, C["mat"], shiny=0.3, spec=0.15, size=[MAT_R, 0.0040, 0])
+    if _STYLE[0] == "gala":  # Wettkampftuch: feine Linien, kleiner Messingpunkt
+        for r, hz, col in ((0.40, 0.0041, C["lemon"]), (0.396, 0.0042, C["mat"]),
+                           (0.135, 0.0043, C["white"]), (0.131, 0.0044, C["mat"]),
+                           (0.022, 0.0045, C["lemon"])):
+            kit.deco(mat, CYL, col, shiny=0.4, size=[r, hz, 0])
+        for ang in (0.0, math.pi / 2):
+            kit.deco(mat, BOX, C["white"], size=[0.05, 0.0015, 0.0045], quat=qz(ang))
+        return mat
     # Zielscheibe + Sternchen auf dem Tuch
     for r, hz, col in ((0.135, 0.0042, C["white"]), (0.120, 0.0044, C["navy"]),
                        (0.060, 0.0046, C["pink"]), (0.022, 0.0048, C["lemon"])):
@@ -208,7 +235,8 @@ def diving_tower(kit, wb):
     # Turm: 4 Saeulen + Kreuzstreben
     for x in (x_back, x_front):
         for y in (0.11, -0.11):
-            cap(kit, wb, [x, y, 0], [x, y, BOARD_TOP - 4 * BOARD_HT], 0.016, C["mint"], shiny=0.6)
+            cap(kit, wb, [x, y, 0], [x, y, BOARD_TOP - 4 * BOARD_HT], 0.016,
+                C["mint"] if _STYLE[0] == "pastel" else C["silver"], shiny=0.6)
             kit.deco(wb, SPH, C["white"], size=[0.024, 0, 0], pos=[x, y, 0.012])
     for z0 in (0.05, 0.47):
         z1 = z0 + 0.36
@@ -229,18 +257,20 @@ def diving_tower(kit, wb):
         t = i / 12.0
         x = xl0 + (xl1 - xl0) * t
         z = (BOARD_TOP + 0.10) * t
-        cap(kit, wb, [x, 0.07, z], [x, -0.07, z], 0.007, C["coral"] if i % 2 else C["pink"], shiny=0.6)
+        rung = (C["coral"] if i % 2 else C["pink"]) if _STYLE[0] == "pastel" else C["silver"]
+        cap(kit, wb, [x, 0.07, z], [x, -0.07, z], 0.007, rung, shiny=0.6)
     # Gelaender links/rechts auf der Plattform
     for y in (0.125, -0.125):
         zr = BOARD_TOP + 0.12
-        cap(kit, wb, [x_back, y, zr], [x_front + 0.02, y, zr], 0.008, C["pink"], shiny=0.7)
+        cap(kit, wb, [x_back, y, zr], [x_front + 0.02, y, zr], 0.008,
+            C["pink"] if _STYLE[0] == "pastel" else C["lemon"], shiny=0.7)
         for x in (x_back, x_front + 0.02):
             cap(kit, wb, [x, y, BOARD_TOP - 2 * BOARD_HT], [x, y, zr], 0.006, C["white"])
         kit.deco(wb, SPH, C["lemon"], size=[0.013, 0, 0], pos=[x_front + 0.02, y, zr])
     # Fahne
     cap(kit, wb, [x_back, -0.11, BOARD_TOP], [x_back, -0.11, BOARD_TOP + 0.34], 0.005, C["white"])
     kit.deco(wb, SPH, C["lemon"], size=[0.011, 0, 0], pos=[x_back, -0.11, BOARD_TOP + 0.345])
-    kit.deco(wb, G.mjGEOM_MESH, C["pink"], meshname="arena_flag_big",
+    kit.deco(wb, G.mjGEOM_MESH, C["pink"] if _STYLE[0] == "pastel" else C["navy"], meshname="arena_flag_big",
              pos=[x_back, -0.11, BOARD_TOP + 0.33], quat=qz(-0.5))
 
 
@@ -382,7 +412,162 @@ def scenery(kit, wb, rng):
                 [cx + R * math.cos(a1), cy, R * math.sin(a1) - 0.3], 0.085, col, emission=0.45, shiny=0.1)
 
 
-def build_spec(seed: int = 3) -> mujoco.MjSpec:
+# ── Preset "gala": Abendveranstaltung ────────────────────────────────────────
+STAGE_C = (-0.15, 0.0)   # Mitte der Buehne/Arena
+
+
+def gala_floor(kit, spec, wb):
+    """Nachthimmel, dunkler glaenzender Hallenboden, Holzbuehne, blaue Turnmatten."""
+    spec.add_texture(name="arena_sky", type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
+                     builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
+                     rgb1=[0.03, 0.035, 0.08], rgb2=[0.24, 0.18, 0.30], width=512, height=3072)
+    spec.add_texture(name="arena_floor", type=mujoco.mjtTexture.mjTEXTURE_2D,
+                     builtin=mujoco.mjtBuiltin.mjBUILTIN_CHECKER,
+                     rgb1=[0.15, 0.16, 0.19], rgb2=[0.17, 0.18, 0.21], width=512, height=512)
+    m = spec.add_material(name="arena_floor", texrepeat=[14, 14], texuniform=True, reflectance=0.18)
+    tex = list(m.textures); tex[int(mujoco.mjtTextureRole.mjTEXROLE_RGB)] = "arena_floor"; m.textures = tex
+    wb.add_geom(name="floor", type=G.mjGEOM_PLANE, size=[0, 0, 0.05], material="arena_floor",
+                contype=kit.ct, conaffinity=kit.ca, group=0)
+    cx, cy = STAGE_C
+    kit.deco(wb, CYL, C["lemon"], shiny=0.8, spec=0.7, size=[1.56, 0.0010, 0], pos=[cx, cy, 0])
+    kit.deco(wb, CYL, C["cream"], shiny=0.55, spec=0.35, size=[1.52, 0.0016, 0], pos=[cx, cy, 0])
+    kit.deco(wb, CYL, C["lemon"], shiny=0.8, size=[1.10, 0.0018, 0], pos=[cx, cy, 0])
+    kit.deco(wb, CYL, C["cream"], shiny=0.55, spec=0.35, size=[1.09, 0.0020, 0], pos=[cx, cy, 0])
+    ph = PAD_TOP / 2
+    for name, pos, size in (("pad_front", [0.84, 0, ph], [0.26, 0.55, ph]),
+                            ("pad_left", [0.02, 0.74, ph], [0.50, 0.17, ph]),
+                            ("pad_right", [0.02, -0.74, ph], [0.50, 0.17, ph])):
+        kit.solid(wb, BOX, C["pad"], name=name, size=size, pos=pos, shiny=0.35, solref=list(PAD_SOLREF))
+        for sx in (-1, 1):
+            if size[0] < size[1]:
+                kit.deco(wb, BOX, C["silver"], size=[0.003, size[1] - 0.01, 0.0005],
+                         pos=[pos[0] + sx * size[0] / 3, pos[1], PAD_TOP + 0.0003])
+            else:
+                kit.deco(wb, BOX, C["silver"], size=[size[0] - 0.01, 0.003, 0.0005],
+                         pos=[pos[0], pos[1] + sx * size[1] / 3, PAD_TOP + 0.0003])
+
+
+def _seg7(kit, body, digit, cx, z0, w, h, t, rgba, emission):
+    """7-Segment-Ziffer in der lokalen x-z-Ebene (Front zeigt nach -y)."""
+    segs = {"a": (0, h, w, 0), "b": (w / 2, 3 * h / 4, 0, h / 2), "c": (w / 2, h / 4, 0, h / 2),
+            "d": (0, 0, w, 0), "e": (-w / 2, h / 4, 0, h / 2), "f": (-w / 2, 3 * h / 4, 0, h / 2),
+            "g": (0, h / 2, w, 0)}
+    on = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd",
+          "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg"}[digit]
+    for sg in on:
+        dx, dz, lx, lz = segs[sg]
+        kit.deco(body, BOX, rgba, emission=emission,
+                 size=[max(lx / 2, t / 2), 0.002, max(lz / 2, t / 2)], pos=[cx + dx, -0.026, z0 + dz])
+
+
+def gala_scenery(kit, spec, wb, rng):
+    """Bandenring, Zuschauerraenge im Dunkeln, Lichttraversen, Anzeigetafel, Lichterketten."""
+    cx, cy = STAGE_C
+    # Bande: dunkle Paneele mit Messingkante und LED-Streifen
+    R, n = 2.75, 56
+    for i in range(n):
+        a = 2 * math.pi * (i + 0.5) / n
+        p = [cx + R * math.cos(a), cy + R * math.sin(a)]
+        q = qz(a + math.pi / 2)
+        half = R * math.pi / n * 1.01
+        kit.deco(wb, BOX, C["navy"], shiny=0.5, spec=0.4, size=[half, 0.02, 0.11], pos=[*p, 0.11], quat=q)
+        kit.deco(wb, BOX, C["lemon"], shiny=0.9, size=[half, 0.022, 0.006], pos=[*p, 0.222], quat=q)
+        kit.deco(wb, BOX, C["sky"], emission=0.55, size=[half * 0.96, 0.0225, 0.012],
+                 pos=[*p, 0.11], quat=q)
+    # Raenge dahinter, mit vereinzelten warmen Lichtpunkten (Publikum im Dunkeln)
+    tiers = ((3.3, 0.30), (3.75, 0.60), (4.2, 0.90), (4.65, 1.20))
+    for k, (r, h) in enumerate(tiers):
+        m = 64
+        for i in range(m):
+            a = 2 * math.pi * (i + 0.5) / m
+            kit.deco(wb, BOX, (0.11 + 0.02 * k, 0.12 + 0.02 * k, 0.18 + 0.02 * k, 1), shiny=0.2, spec=0.1,
+                     size=[r * math.pi / m * 1.02, 0.23, h / 2],
+                     pos=[cx + r * math.cos(a), cy + r * math.sin(a), h / 2], quat=qz(a + math.pi / 2))
+        for _ in range(70):
+            a = rng.uniform(0, 2 * math.pi)
+            rr = r + rng.uniform(-0.15, 0.15)
+            col = (1.0, 0.85, 0.6, 1) if rng.random() < 0.7 else (0.75, 0.85, 1.0, 1)
+            kit.deco(wb, SPH, col, emission=1.0, size=[0.012, 0, 0],
+                     pos=[cx + rr * math.cos(a), cy + rr * math.sin(a), h + 0.03])
+    # vier Lichttraversen mit Scheinwerferkoepfen
+    spots = []
+    for a_deg in (-40, 40, 140, -140):
+        a = math.radians(a_deg)
+        base = np.array([cx + 2.45 * math.cos(a), cy + 2.45 * math.sin(a), 0.0])
+        top = base + [0, 0, 2.15]
+        for ox, oy in ((0.05, 0.05), (-0.05, 0.05), (0.05, -0.05), (-0.05, -0.05)):
+            cap(kit, wb, base + [ox, oy, 0], top + [ox, oy, 0], 0.008, C["silver"], shiny=0.9, spec=0.8)
+        for z in np.arange(0.2, 2.1, 0.25):
+            cap(kit, wb, base + [0.05, 0.05, z], base + [-0.05, -0.05, z + 0.25], 0.004, C["silver"])
+            cap(kit, wb, base + [-0.05, 0.05, z], base + [0.05, -0.05, z + 0.25], 0.004, C["silver"])
+        kit.deco(wb, BOX, C["silver"], size=[0.09, 0.09, 0.012], pos=top.tolist())
+        target = np.array([0.0, 0.0, MAT_TOP])
+        d = target - top; d /= np.linalg.norm(d)
+        head = top + 0.12 * d + [0, 0, -0.02]
+        cq = np.zeros(4); mujoco.mju_quatZ2Vec(cq, d)
+        kit.deco(wb, CYL, C["black"], shiny=0.6, size=[0.055, 0.07, 0], pos=head.tolist(), quat=cq.tolist())
+        kit.deco(wb, CYL, (1.0, 0.95, 0.85, 1), emission=1.0, size=[0.045, 0.002, 0],
+                 pos=(head + 0.071 * d).tolist(), quat=cq.tolist())
+        spots.append((head + 0.08 * d, d))
+    # Anzeigetafel hinter der Tribuene: "9.9" in Messing auf dunklem Schirm
+    sb = wb.add_body(name="scoreboard", pos=[cx, 2.05, 0.0])
+    for x in (-0.62, 0.62):
+        cap(kit, sb, [x, 0.02, 0], [x, 0.02, 0.62], 0.014, C["silver"], shiny=0.8)
+    kit.deco(sb, BOX, C["navy"], shiny=0.5, size=[0.70, 0.02, 0.27], pos=[0, 0, 0.90])
+    kit.deco(sb, BOX, C["lemon"], shiny=0.9, size=[0.71, 0.018, 0.275], pos=[0, 0.004, 0.90])
+    kit.deco(sb, BOX, (0.03, 0.04, 0.08, 1), emission=0.15, size=[0.66, 0.003, 0.24], pos=[0, -0.02, 0.90])
+    for k, dg in enumerate("99"):
+        _seg7(kit, sb, dg, -0.16 + 0.30 * k + (0.04 if k else 0), 0.74, 0.16, 0.30, 0.028, C["lemon"], 0.9)
+    kit.deco(sb, SPH, C["lemon"], emission=0.9, size=[0.018, 0, 0], pos=[0.035, -0.026, 0.755])
+    rubber_duck(kit, sb, "board_logo", [-0.50, -0.05, 0.70], -math.pi / 2, 2.3, C["duck"])
+    rubber_duck(kit, sb, "board_logo2", [0.50, -0.05, 0.70], -math.pi / 2, 2.3, C["duck"])
+    # Lichterkette ueber der Arena (statt Wimpel)
+    for y, z_top, sag in ((0.88, 1.30, 0.18), (1.02, 1.55, 0.14)):
+        x0, x1 = -1.05, 0.95
+        for x in (x0, x1):
+            cap(kit, wb, [x, y, 0], [x, y, z_top + 0.03], 0.010, C["silver"], shiny=0.8)
+            kit.deco(wb, SPH, C["lemon"], shiny=0.9, size=[0.016, 0, 0], pos=[x, y, z_top + 0.04])
+        m = 40
+        pts = [[x0 + (x1 - x0) * i / m, y, z_top - sag * 4 * (i / m) * (1 - i / m)] for i in range(m + 1)]
+        for i in range(m):
+            cap(kit, wb, pts[i], pts[i + 1], 0.0012, C["black"])
+            if i:
+                kit.deco(wb, SPH, (1.0, 0.86, 0.6, 1), emission=1.0, size=[0.009, 0, 0],
+                         pos=[pts[i][0], y, pts[i][2] - 0.012])
+    # Pokal: goldene Ente auf Sockel neben der Jury
+    tx, ty = 1.30, 0.90
+    kit.deco(wb, CYL, C["navy"], shiny=0.5, size=[0.11, 0.16, 0], pos=[tx, ty, 0.16])
+    kit.deco(wb, CYL, C["lemon"], shiny=0.9, size=[0.115, 0.006, 0], pos=[tx, ty, 0.326])
+    rubber_duck(kit, wb, "trophy", [tx, ty, 0.33], math.atan2(-ty, -tx), 2.6, C["lemon"])
+    return spots
+
+
+def gala_lights(spec, wb, spots):
+    for k, (pos, d) in enumerate(spots):
+        lt = wb.add_light(pos=list(pos), dir=list(d), diffuse=[0.62, 0.58, 0.52], specular=[0.3, 0.3, 0.3],
+                          castshadow=k < 2, cutoff=26.0, exponent=8.0, attenuation=[1.0, 0.0, 0.0])
+        lt.type = mujoco.mjtLightType.mjLIGHT_SPOT
+    lt = wb.add_light(pos=[0, 0, 4.0], dir=[0.1, 0.15, -1.0], diffuse=[0.16, 0.17, 0.22],
+                      specular=[0.05, 0.05, 0.05], castshadow=False)
+    lt.type = mujoco.mjtLightType.mjLIGHT_DIRECTIONAL
+    v = spec.visual
+    v.headlight.ambient = [0.24, 0.24, 0.28]
+    v.headlight.diffuse = [0.18, 0.18, 0.20]
+    v.headlight.specular = [0.03, 0.03, 0.03]
+    v.map.fogstart = 4.5
+    v.map.fogend = 12.0
+    v.rgba.fog = [0.07, 0.07, 0.12, 1.0]
+    v.rgba.haze = [0.30, 0.22, 0.32, 1.0]
+
+
+
+def build_spec(seed: int = 3, style: str | None = None) -> mujoco.MjSpec:
+    """style: "pastel" (Regenbogen-Kinderfest) oder "gala" (Abendveranstaltung).
+    Standard: Umgebungsvariable ARENA_STYLE, sonst "pastel"."""
+    style = style or os.environ.get("ARENA_STYLE", "pastel")
+    if style not in PALETTES:
+        raise ValueError(f"unknown style {style!r}, choose from {list(PALETTES)}")
+    C.clear(); C.update(PALETTES[style]); _STYLE[0] = style
     rng = np.random.default_rng(seed)
     spec = mujoco.MjSpec.from_file(os.path.join(ROBOT_DIR, "scene_allcollisions.xml"))
     base = spec.compile()
@@ -406,29 +591,38 @@ def build_spec(seed: int = 3) -> mujoco.MjSpec:
     flag_mesh(spec, "arena_flag", 0.06, 0.075)
     flag_mesh(spec, "arena_flag_big", 0.13, 0.09, tip_down=False)
 
-    sun_pos = sky_and_ground(kit, spec, wb, rng)
-    scenery(kit, wb, rng)
+    if style == "gala":
+        gala_floor(kit, spec, wb)
+        spots = gala_scenery(kit, spec, wb, rng)
+    else:
+        sun_pos = sky_and_ground(kit, spec, wb, rng)
+        scenery(kit, wb, rng)
     trampoline(kit, wb)
     diving_tower(kit, wb)
-    bunting(kit, wb, -1.05, 0.95, 0.88, 1.25, 0.16,
-            [C["pink"], C["lemon"], C["sky"], C["mint"], C["lavender"], C["coral"]])
+    if style == "pastel":
+        bunting(kit, wb, -1.05, 0.95, 0.88, 1.25, 0.16,
+                [C["pink"], C["lemon"], C["sky"], C["mint"], C["lavender"], C["coral"]])
     arena_crowd.reset_registry()
     arena_crowd.bleachers_microducks(kit, spec, wb, rng, C)
     arena_crowd.jury(kit, spec, wb, C)
-    rubber_duck(kit, wb, "mascot", [1.12, 0.92, 0.0], math.atan2(-0.92, -1.12), 8.0, C["duck"])
-    rubber_duck(kit, wb, "mascot_baby", [1.55, 0.62, 0.0], math.atan2(-0.62, -1.55) - 0.4, 3.2, C["pink"])
+    if style == "pastel":
+        rubber_duck(kit, wb, "mascot", [1.12, 0.92, 0.0], math.atan2(-0.92, -1.12), 8.0, C["duck"])
+        rubber_duck(kit, wb, "mascot_baby", [1.55, 0.62, 0.0], math.atan2(-0.62, -1.55) - 0.4, 3.2, C["pink"])
 
-    # Licht: warme Sonne mit Schatten + kuehles Fuelllicht
-    dsun = -sun_pos / np.linalg.norm(sun_pos)
-    for (pos, d, dif, shadow) in ((sun_pos, dsun, [0.78, 0.74, 0.66], True),
-                                  ([4.0, -4.0, 4.0], [-0.55, 0.55, -0.62], [0.22, 0.25, 0.30], False)):
-        lt = wb.add_light(pos=list(pos), dir=list(d), diffuse=dif, specular=[0.25, 0.25, 0.25],
-                          castshadow=shadow)
-        lt.type = mujoco.mjtLightType.mjLIGHT_DIRECTIONAL
     v = spec.visual
-    v.headlight.ambient = [0.40, 0.40, 0.43]
-    v.headlight.diffuse = [0.30, 0.30, 0.30]
-    v.headlight.specular = [0.05, 0.05, 0.05]
+    if style == "gala":
+        gala_lights(spec, wb, spots)
+    else:
+        # Licht: warme Sonne mit Schatten + kuehles Fuelllicht
+        dsun = -sun_pos / np.linalg.norm(sun_pos)
+        for (pos, d, dif, shadow) in ((sun_pos, dsun, [0.78, 0.74, 0.66], True),
+                                      ([4.0, -4.0, 4.0], [-0.55, 0.55, -0.62], [0.22, 0.25, 0.30], False)):
+            lt = wb.add_light(pos=list(pos), dir=list(d), diffuse=dif, specular=[0.25, 0.25, 0.25],
+                              castshadow=shadow)
+            lt.type = mujoco.mjtLightType.mjLIGHT_DIRECTIONAL
+        v.headlight.ambient = [0.40, 0.40, 0.43]
+        v.headlight.diffuse = [0.30, 0.30, 0.30]
+        v.headlight.specular = [0.05, 0.05, 0.05]
     v.quality.shadowsize = 8192
     v.quality.offsamples = 8
     v.global_.offwidth = 1920
@@ -436,13 +630,14 @@ def build_spec(seed: int = 3) -> mujoco.MjSpec:
     v.map.znear = 0.005
     v.quality.numslices = 64
     v.quality.numstacks = 32
-    v.map.fogstart = 3.0
-    v.map.fogend = 9.0
-    v.rgba.fog = [0.86, 0.92, 0.98, 1.0]
+    if style == "pastel":
+        v.map.fogstart = 3.0
+        v.map.fogend = 9.0
+        v.rgba.fog = [0.86, 0.92, 0.98, 1.0]
+        v.rgba.haze = [1.0, 0.95, 0.90, 1.0]
     # Schattenkarte nur ueber der Arena (sonst grob + Wolkenschatten)
     spec.stat.extent = 2.2
     spec.stat.center = [-0.1, 0.2, 0.45]
-    v.rgba.haze = [1.0, 0.95, 0.90, 1.0]
 
     # Kameras
     def cam(name, pos, target, fovy=40):

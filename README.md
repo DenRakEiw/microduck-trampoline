@@ -21,6 +21,21 @@ rides out the bounce and stands (policy rollout replayed in the arena):
 
 ![board view](docs/board_pov.jpg)
 
+### Second preset: `gala`
+
+The same arena as an evening gala: dark ranks with scattered lights, four
+lighting trusses with spotlights, a scoreboard, string lights, brass trim and a
+golden duck trophy instead of rainbow, balloons and the giant rubber duck.
+Physics and geometry are identical, only the look changes.
+
+| `gala` | Jury in `gala` |
+|---|---|
+| ![gala](docs/hero_gala.jpg) | ![gala jury](docs/jury_gala.jpg) |
+
+```python
+spec = arena.build_spec(style="gala")   # or ARENA_STYLE=gala; default "pastel"
+```
+
 ## The arena (`arena.py`, `arena_crowd.py`)
 
 - Diving tower with a 52 cm board, 60 cm above the trampoline.
@@ -66,8 +81,8 @@ installed; the robot XMLs are loaded from the installed package (override with
 `MICRODUCK_XML_DIR`).
 
 ```bash
-python view.py                 # interactive viewer, duck at the board tip
-python render_preview.py       # stills -> renders/
+python view.py [gala]          # interactive viewer, duck at the board tip
+python render_preview.py [gala]  # stills -> renders/
 python render_drop_video.py    # passive drop video with cheering crowd
 python physics_check.py        # bounce measurements
 
@@ -78,7 +93,7 @@ python train_tramp.py train Mjlab-Tramp-Flip-MicroDuck --env.scene.num-envs 4096
 
 # policy video in the arena: roll out on the GPU env, replay with crowd + jury
 python record_rollout.py Mjlab-Tramp-Land-MicroDuck path/to/model_3999.pt renders/land_rollout.npz
-python render_policy_video.py renders/land_rollout.npz --envs 25 5 29 --seconds 3.2 --cams track hero
+python render_policy_video.py renders/land_rollout.npz --envs 25 5 29 --seconds 3.2 --cams track hero [--style gala]
 ```
 
 `train_tramp.py` registers the tasks and forwards to mjlab's `train` / `play`.

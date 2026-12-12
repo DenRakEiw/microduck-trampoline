@@ -23,13 +23,14 @@ ap.add_argument("--envs", type=int, nargs="+", default=[0])
 ap.add_argument("--seconds", type=float, default=3.5)
 ap.add_argument("--cams", nargs="+", default=["track", "hero"],
                 help="arena camera names, or 'track' (free camera following the duck)")
+ap.add_argument("--style", default="pastel", help="arena preset: pastel or gala")
 ap.add_argument("--out", default=None, help="output prefix (default: npz name)")
 ap.add_argument("--size", type=int, nargs=2, default=[1280, 720])
 a = ap.parse_args()
 
 rec = np.load(a.npz)
 Q, names, adr, dt = rec["qpos"], list(rec["names"]), rec["adr"], float(rec["dt"])
-model = arena.build_spec().compile()
+model = arena.build_spec(style=a.style).compile()
 data = arena.make_data(model)
 anim = arena_crowd.CrowdAnimator(model)
 trunk = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "trunk_base")
@@ -80,7 +81,7 @@ for e in a.envs:
 
 import imageio.v2 as iio  # noqa: E402
 
-prefix = a.out or os.path.splitext(a.npz)[0]
+prefix = a.out or os.path.splitext(a.npz)[0] + ("" if a.style == "pastel" else f"_{a.style}")
 for c, fr in frames.items():
     p = f"{prefix}_{c}.mp4"
     iio.mimsave(p, fr, fps=fps, quality=8, macro_block_size=8)
