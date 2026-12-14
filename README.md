@@ -32,6 +32,9 @@ to the stage 1 landing net, which stands the duck up straight (trunk tilt
 
 ![board flip stand](docs/board_flip_stand_gala.gif)
 
+The trained flip net and landing net (ONNX and rsl_rl checkpoints) are on
+Hugging Face: [DenRakEiw/microduck-trampoline](https://huggingface.co/DenRakEiw/microduck-trampoline).
+
 | Microduck fans cheering (they clap with their feet) | Reachy Mini jury |
 |---|---|
 | ![crowd](docs/crowd.jpg) | ![jury](docs/jury.jpg) |
