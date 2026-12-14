@@ -25,6 +25,13 @@ board tip, land on the trampoline, front flip on the rebound, land on the feet:
 
 ![board flip](docs/board_flip_gala.gif)
 
+**Standing up straight after the flip:** the flip net lands in a deep crouch
+(trunk ~20° forward, neck folded down). 0.3 s after the landing it hands over
+to the stage 1 landing net, which stands the duck up straight (trunk tilt
+~2°), without losing a single flip:
+
+![board flip stand](docs/board_flip_stand_gala.gif)
+
 | Microduck fans cheering (they clap with their feet) | Reachy Mini jury |
 |---|---|
 | ![crowd](docs/crowd.jpg) | ![jury](docs/jury.jpg) |
@@ -73,6 +80,10 @@ near the mat centre and rebounds ~48 cm (~0.6 s of air time); the mat travels
 | 2 | `Mjlab-Tramp-Flip-MicroDuck`: front flip on the rebound, land back on the mat | trained (6000 iterations, 3 h 50 min); 29–32 of 32 play episodes flip and stand (checkpoints 3200–5999) |
 | 2b | `Mjlab-Tramp-FlipBoard-MicroDuck`: the same flip, but starting right after leaving the diving board (push or small hop off the tip, 2400 precomputed states in `assets/board_starts.npz`), fine-tuned from the stage 2 checkpoint | trained (1500 iterations from model_5999): 44 of 128 board-library starts end in a flip and a stand (model_5999 alone: 0 of 64) |
 | 2c | same task, 70 % board starts / 30 % mid-air starts, 3000 more iterations | trained; best model_9200: 46 of 128 board-library starts, 4 of 5 hops at 0.5 m/s take-off (5 of 5 flip, one lands badly); a further 2000 iterations (2d) brought nothing |
+| 2e | `Mjlab-Tramp-FlipStand-MicroDuck`: penalties on joint deviation from HOME and trunk tilt, active only after the landing | ~1000 iterations from 2c model_9200: same flips, joint deviation 48° → 34°, still crouched |
+| 2f | `Mjlab-Tramp-FlipStand2-MicroDuck`: the same penalties 3–4× stronger plus a head term | failed: reward hacking, the net finished the flip and then dropped onto the mat on purpose, because ending the episode cut off the penalties (0 of 64) |
+| 2g | `Mjlab-Tramp-FlipStand3-MicroDuck`: positive, bounded bonuses (upright, pose, head) after the landing instead of penalties; NaN-safe observations | 2000 iterations from 2e model_10200: no more hacking, same flips, but still crouched (tilt 19°, joint deviation 35°, neck ~110° off HOME) |
+| 2g + hand-off | flip net until 0.3 s after the landing, then the stage 1 landing net (`record_rollout.py --stand-policy`) | **works**: 26 of 64 mid-air starts and 4 of 5 board hops flip and end standing straight (tilt ~2°, joint deviation ~12°) |
 | 3 | Dismount: flip off the trampoline onto the front crash pad, land on the feet and crouch | idea |
 | 4 | Headstand at the board tip, tip off, half turn, feet-first onto the trampoline, flip, land | idea (passive probe: a headstand holds 0.5–0.8 s without control, so active balance looks plausible) |
 
@@ -118,12 +129,25 @@ python record_rollout.py Mjlab-Tramp-Flip-MicroDuck path/to/model.pt renders/fli
     --board 0.5 0.6 0.7 --board-vz 0.4 --steps 250
 ```
 
+Standing up after the flip: hand over to the stage 1 landing net 0.3 s after
+the landing (`--stand-policy-after`). The flip cue in actor observation slots
+55–60 is zeroed for it, since stage 1 saw zeros there. A scripted stand-up
+instead (`--stand-after`: blend chosen joints to the HOME pose) always tips
+the duck forward; it needs its crouch for balance.
+
+```
+python record_rollout.py Mjlab-Tramp-FlipStand3-MicroDuck path/to/flip_model.pt renders/stand.npz \
+    --board 0.4 0.5 0.6 0.7 0.8 --board-vz 0.5 --steps 300 \
+    --stand-policy path/to/stage1/model_3999.pt --stand-policy-after 0.3
+```
+
 The board start is outside what stage 2 was trained on (it starts in the air
 above the mat): at iteration 2200 only about one in ten hops from the board
 ends in a flip and a clean stand. Stage 2b trains exactly these starts.
 
 `flipstats.py renders/x.npz --min-rot 330` scores a recorded rollout: per env
-the total pitch rotation, the tilt at the end and whether it crashed; a success
+the total pitch rotation, the tilt at the end, the RMS joint deviation from the
+HOME pose and whether it crashed; a success
 is a flip of at least `--min-rot` degrees that ends standing. For starts from
 the board library use `--min-rot 250`, since those already carry up to ~110°
 of pitch. Results of the 2b/2c run: hops with 0.5 m/s take-off work best

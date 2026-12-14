@@ -26,6 +26,7 @@ from mjlab.tasks.registry import load_env_cfg, load_rl_cfg, load_runner_cls
 
 import tramp_flip  # noqa: F401
 import tramp_flip_board  # noqa: F401
+import tramp_flip_stand  # noqa: F401
 import tramp_task  # noqa: F401
 
 def board_start(env, venv, names, adr, speeds, hold, dt, handoff="clear", x0=None, vz=0.0):
@@ -98,6 +99,18 @@ ap.add_argument("--keep-off-mat", action="store_true",
                 help="board start: keep the training's 40 cm off-mat termination (default: off for the video)")
 ap.add_argument("--board-x", type=float, default=None, help="start x (default: 3 cm behind the tip)")
 ap.add_argument("--hold", type=float, default=0.6, help="seconds standing at the board tip before the push")
+ap.add_argument("--stand-after", type=float, default=None,
+                help="scripted stand-up: this many seconds after the flip landing, blend the "
+                     "--stand-joints actions to 0 (= HOME pose) over --stand-ramp seconds")
+ap.add_argument("--stand-ramp", type=float, default=0.8)
+ap.add_argument("--stand-policy", default=None,
+                help="checkpoint of a second policy (e.g. the Stage-1 land net) that takes over "
+                     "--stand-policy-after seconds after the flip landing")
+ap.add_argument("--stand-policy-after", type=float, default=0.3)
+ap.add_argument("--stand-policy-zero", type=int, nargs=2, default=[55, 61],
+                help="actor obs slice zeroed for the second policy (flip cue; Stage 1 saw zeros)")
+ap.add_argument("--stand-joints", nargs="*", default=[".*neck.*", ".*head.*", ".*hip_yaw.*", ".*hip_roll.*"],
+                help="regexes of the joints the scripted stand-up takes over ('.*' = all)")
 a = ap.parse_args()
 
 torch.manual_seed(a.seed)
@@ -121,10 +134,42 @@ prefix = None
 if a.board:
     prefix, obs = board_start(env, venv, names, adr, a.board, a.hold, env.step_dt, a.handoff, a.board_x, a.board_vz)
 qs, dones = [], []
+policy2 = None
+if a.stand_policy:
+    runner2 = (load_runner_cls(a.task) or MjlabOnPolicyRunner)(venv, asdict(agent_cfg), device="cuda:0")
+    runner2.load(a.stand_policy, load_cfg={"actor": True}, strict=True, map_location="cuda:0")
+    policy2 = runner2.get_inference_policy(device="cuda:0")
+    land_t2 = torch.zeros(env.num_envs, device="cuda:0")
+    print("stand policy:", a.stand_policy, "after", a.stand_policy_after, "s")
+stand_sel = None
+if a.stand_after is not None:
+    import re
+    term = env.action_manager.get_term("joint_pos")
+    tnames = list(term._target_names)
+    stand_sel = torch.tensor([any(re.fullmatch(r, n) for r in a.stand_joints) for n in tnames], device="cuda:0")
+    print("scripted stand-up joints:", [n for n, k in zip(tnames, stand_sel.tolist()) if k])
+    land_t = torch.zeros(env.num_envs, device="cuda:0")
 with torch.inference_mode():
     for _ in range(a.steps):
         qs.append(env.sim.data.qpos.detach().cpu().numpy().copy())
-        obs, _, d, _ = venv.step(policy(obs))
+        act = policy(obs)
+        if policy2 is not None:
+            landed = getattr(env, "_flip_landed", torch.zeros_like(land_t2, dtype=torch.bool))
+            land_t2 = torch.where(landed, land_t2 + env.step_dt, torch.zeros_like(land_t2))
+            obs2 = obs.clone() if torch.is_tensor(obs) else obs.copy()
+            if torch.is_tensor(obs2):
+                obs2[:, a.stand_policy_zero[0]:a.stand_policy_zero[1]] = 0.0
+            else:
+                obs2["actor"] = obs2["actor"].clone()
+                obs2["actor"][:, a.stand_policy_zero[0]:a.stand_policy_zero[1]] = 0.0
+            sw = (land_t2 >= a.stand_policy_after)[:, None]
+            act = torch.where(sw, policy2(obs2), act)
+        if stand_sel is not None:
+            landed = getattr(env, "_flip_landed", torch.zeros_like(land_t, dtype=torch.bool))
+            land_t = torch.where(landed, land_t + env.step_dt, torch.zeros_like(land_t))
+            w = torch.clamp((land_t - a.stand_after) / a.stand_ramp, 0.0, 1.0)[:, None]
+            act = torch.where(stand_sel[None, :], act * (1.0 - w), act)
+        obs, _, d, _ = venv.step(act)
         dones.append(d.detach().cpu().numpy().copy())
 Q = np.stack(qs)
 if prefix is not None:
